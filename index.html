@@ -1,0 +1,108 @@
+﻿<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Map</title><link rel=stylesheet href=style.css>
+<header><strong><svg viewBox="0 0 46 40" fill="currentColor"><path d="M0 3h14l8 15L31 3h14L22 39z"/><path fill="#11151c" d="M6 7h5l11 20L34 7h4L22 34z"/></svg><span id=logo></span></strong><nav><a href="#map" id=mapTab><i>map</i>Map</a><a href="#finals" id="finalsTab"><i>trophy</i>Finals Analysis</a><a href="#tournaments" id="tTab"><i>trophy</i>Tournaments</a></nav><button class=primary id=upload popovertarget="importPanel"><i>upload</i>Import replay</button><input type=file hidden id=file accept=".replay"></header>
+<div id="importPanel" popover><button class="dismiss" aria-label="Close import" popovertarget="importPanel" popovertargetaction="hide">×</button><h3>Import replay</h3><button id="dropReplay" type="button"><i>upload</i><span>Drop a .replay file here<br><span>or <u>browse files</u> · 256 MB max</span></span></button></div><main id=mapPage>
+<aside id=panel>
+<h1 id="mapHeading">Map analysis</h1><section id="analysisNav" hidden><a href="#finals">Drop spots</a><a id="heatTab" href="#heatmaps">Heatmaps</a><a id="insightTab" href="#analytics">Analytics</a></section><section id="analyticsPanel" hidden>
+<select id="insightMode" aria-label="Tournament analysis" class="planSelect">
+<option value="map">Tournament drop maps</option>
+<option value="winners">Winning drop spots</option>
+<option value="compare">Regional comparison</option>
+<option value="players">Drop spot leaderboards</option>
+<option value="contests">Contest history</option>
+<option value="earnings">Earnings &amp; concentration</option>
+<option value="trends">Drop spot trends</option>
+</select>
+<div id="insightBody"></div>
+</section>
+
+<section id="heatPanel" hidden>
+<h3>Finals · 108 games</h3><div id="heatButtons"></div>
+<p id="heatDescription"></p>
+<div class="spectrum"></div><div class="legendEnds"><span>Lower</span><span>Higher</span></div>
+<label for="heatOpacity">Opacity <output id="alphaLabel"></output></label><input type="range" min="0" max="100" value="86" id="heatOpacity">
+<h3>Hotspots</h3><p id="heatUnits"></p><div id="hotAreas"></div>
+<details class="spotInfo"><summary>Reading the heatmap</summary><p>Each layer has its own color scale. Hotspots mark separated peaks in smoothed activity. Click a row to zoom. Values summarize the area around each peak, not the entire named drop.</p><p>Loot scores use the first two minutes within 125 m of landing. A weapon adds 30 points, rare or better adds another 30, shields add 30 and healing adds 10. The map requires at least ten distance-weighted visits.</p></details>
+</section>
+<section id="planner" hidden>
+<a class="heatLink" href="#map">← Replay map</a>
+<select id="routeMode" class="planSelect" aria-label="Planning goal">
+<option value="loot">Optimal loot route</option><option value="metal">Fastest to 500 metal</option><option value="rank">Efficiency rankings</option><option value="objects">Object farming database</option><option value="trio">Trio route optimizer</option><option value="compare">Compare routes</option><option value="splits">Split drop generator</option>
+</select><select class="planSelect" id="routeArea" aria-label="Starting location"></select>
+<section id="routeOutput"></section>
+<details class="spotInfo"><summary>How routes are scored</summary>
+<p>Suggestions use recorded finals paths. The start is marked A, B or C and the finish has a check mark. Numbers show loot order. Cyan dots mark metal strikes on metal routes.</p>
+<p>First pickup of each distinct item counts once. Rare or better weapons earn 3 points, other weapons and shields 2, healing 1 and other items 0.5. Ammo and materials earn none.</p>
+<p>Consistency compares eligible paths starting within 32 m and sharing an early section. Success means weapon plus shields, or reaching 500 with at least 350 metal from strikes. The exit arrow marks a repeated departure with a high rate of continued tracking 60 seconds after looting.</p>
+<p>Trio and split plans combine separate matches. Loot spawns, opponents and storm positions can change.</p></details></section>
+<section id="rotationPanel" hidden>
+<a class="heatLink" href="#map">← Replay map</a>
+<select class="planSelect" id="rotationMode" aria-label="Rotation analysis">
+<option value="route">Rotation planner</option>
+<option value="deadside">Deadside calculator</option>
+<option value="storm">Storm distance &amp; favorability</option>
+<option value="timing">Rotation timing</option>
+<option value="danger">Dangerous areas</option>
+<option value="choke">Chokepoints</option>
+<option value="tags">Surge positions</option>
+</select>
+<section id="rotationBody"></section>
+<details class="spotInfo"><summary>How to read this</summary>
+<p>Routes connect observed trips between drop areas from 108 finals games. Legs may come from different matches. No current storm, enemy positions or obstacles are known.</p>
+<p>Survival excludes gaps and unknown outcomes. Small samples are uncertain. Material spending uses inventory decreases in multiples of ten and may include drops. Climb measures player altitude, including movement on builds or in the air. It is not a terrain survey.</p>
+<p>Refresh estimates are average traced gains near the path in games with farming. No object is guaranteed to remain available.</p></details>
+</section>
+<section id="studyPanel" hidden>
+<a href="#map" class="heatLink">← Replay map</a>
+<select class="planSelect" id="studyMode" aria-label="Player analysis">
+<option value="loot">Pro loot routes</option><option value="history">Player drop history</option>
+<option value="compare">Compare pro routes</option><option value="tendencies">Tendencies &amp; inventory</option>
+<option value="fight">Off-spawn strategies</option><option value="rotation">Pro rotation routes</option>
+<option value="team">Trio loot distribution</option><option value="bench">Player benchmarks</option>
+<option value="library">Gameplan library</option>
+</select>
+<div id="studyIdentity"><input id="studyQuery" type="search" class="planSelect" placeholder="Search 1,260 replay names" aria-label="Find a finalist"><select class="planSelect" id="studyPlayer" aria-label="Finalist"></select></div>
+<div id="studyBody"></div>
+<details class="spotInfo"><summary>About this data</summary>
+<p>Profiles use recorded display names from 20 tournament finals. They can include aliases and anonymous players. Qualification here means appearing in a final. Professional status is not verified.</p>
+<p>Openings cover the first 120 seconds. Pickup counts exclude materials and ammunition. Inventory preferences reflect pickups, not the final loadout. The map uses the closest movement sample for each pickup. Departure means remaining over 125 m from landing for 15 seconds.</p></details>
+</section>
+<section id="routeControls"><a href="#players" class="planLink">Player study ↗</a><a href="#rotations" class="planLink">Rotations ↗</a><a href="#routes" class="planLink">Route planner ↗</a>
+<h3>Map layers</h3>
+<div id=layers></div><a class="heatLink" href="#heatmaps">Explore finals heatmaps ↗</a>
+<hr>
+</section><div id="replayPanel"><h3>Replay analysis <small id=badge>Round 2</small></h3>
+<div class=field><i>trophy</i><select id=eventPick aria-label="Tournament final"></select></div>
+<div class=field><i>user-round</i><select id=teamPick aria-label="Trio"></select></div><p id=teamTitle></p>
+<div class=field><i>map</i><select id="game" aria-label="Replay game"></select></div><div class=field><i>user-round</i><select aria-label="Select player" id=player></select></div>
+<button id="studyLink" class="heatLink"></button><p id="aliasNote"></p><div class="views"><button id="landing">Landing area</button><button id="routeView">Full route</button></div><div id=details></div>
+<a id=matchSource hidden target="_blank" rel="noopener"></a><p id=note></p>
+<div id=metalLog></div></div><div id=results hidden></div>
+</aside>
+<section id=viewport>
+<div id=world><img src=island.png draggable=false alt="Fortnite island"><div id=terrain></div><canvas id="density" width="253" height="270" hidden></canvas><div id=placeNames></div><svg id=lines viewBox="0 0 1009 1080"></svg><div id=pins></div></div>
+<button id=collapse aria-label="Toggle analysis"><i>panel-left</i></button>
+<select id=mapStyle aria-label="Map imagery"><option value="detail">Winterfest · HD</option><option value="original">Original map</option></select><div id=zoom><button aria-label="Zoom in"><i>plus</i></button><button aria-label="Zoom out"><i>minus</i></button><button aria-label="Fit island"><i>scan</i></button></div>
+<div id=hint><i>mouse</i>Scroll to zoom <b>·</b> Drag to pan</div>
+<div id=tip hidden></div>
+</section></main>
+<section id=calc hidden><h1>Points calculator</h1><p>Set your target and plan the rest of your tournament.</p>
+<label>Game mode & tournament · Round 1<select id="mode"></select></label>
+<div id="summary"></div>
+<details id="rules"><summary>Placement points</summary><div id="distribution"></div><a id="source" target="_blank" rel="noopener">Epic Games · Official rules ↗</a></details>
+<form id=form><label>Current points<input type=number value=120 min=0 required></label><label>Target points<input type=number value=200 min=0 required></label><label>Games remaining<input type=number min=0 max=100 required value=4></label><label>Elims per game<input type=number min=0 value=3 required></label></form><div id=plan aria-live="polite"></div></section>
+﻿<section id="tournaments" hidden>
+<div class="tHeading"><h1>Tournaments</h1><span>December 2026 · Round 2</span></div>
+<div class="tActions"><button id="cashTab" type="button">Trios Cash Cup</button><button id="evalTab" type="button">Performance Evaluation</button></div>
+<div class="tTools">
+<select id="tRegion" aria-label="Region"></select><select id="tDate" aria-label="Session date"></select>
+<label class="field"><i>search</i><input type="search" placeholder="Search players" aria-label="Search players" id="tSearch"></label></div>
+<div class="tHeading"><h2>Leaderboard <span id="tCount" aria-live="polite"></span></h2><button id="tDropMap">Drop map ↗</button><a id="tSource" target="_blank" rel="noopener">Epic Games ↗</a><a id=tPrize target="_blank" rel="noopener">Fortnite Tracker ↗</a></div>
+<div class="standings"><table><thead><tr><th>Rank</th><th colspan="3">Trio</th><th>Points</th><th>Wins</th><th>Games</th><th>Elims</th><th>Prize</th><th>Games on map</th></tr></thead><tbody id="teams"></tbody></table><p hidden id="tEmpty">No matching players in this session.</p></div>
+</section>
+<dialog id=message><h2>Import replay</h2><p id=statusText></p><button class=primary onclick="message.close()">Close</button></dialog>
+<script src=config.js></script><script src=archive.js></script><script src=heatmaps.js></script><script src=plan-index.js></script><script src=results-data.js></script><script src=rotations-data.js></script><script src=study-data.js></script><script src=app.js></script></html>
+
+
+
+
+

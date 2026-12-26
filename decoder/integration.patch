@@ -1,0 +1,148 @@
+diff --git a/src/FortniteReplayReader/FortniteReplayBuilder.cs b/src/FortniteReplayReader/FortniteReplayBuilder.cs
+index 7d9c25c..2802a80 100644
+--- a/src/FortniteReplayReader/FortniteReplayBuilder.cs
++++ b/src/FortniteReplayReader/FortniteReplayBuilder.cs
+@@ -1,4 +1,4 @@
+-﻿using System.Diagnostics.CodeAnalysis;
++using System.Diagnostics.CodeAnalysis;
+ using FortniteReplayReader.Models;
+ using FortniteReplayReader.Models.NetFieldExports;
+ using FortniteReplayReader.Models.NetFieldExports.Weapons;
+@@ -65,7 +65,7 @@ public class FortniteReplayBuilder
+         return replay;
+     }
+ 
+-    private bool TryGetPlayerDataFromActor(uint guid, [NotNullWhen(returnValue: true)] out PlayerData? playerData)
++    public bool TryGetPlayerDataFromActor(uint guid, [NotNullWhen(returnValue: true)] out PlayerData? playerData)
+     {
+         if (_actorToChannel.TryGetValue(guid, out var pawnChannel))
+         {
+@@ -310,6 +310,7 @@ public class FortniteReplayBuilder
+         KillFeed.Add(entry);
+     }
+ 
++    public double Seconds;
+     public void UpdatePlayerPawn(uint channelIndex, PlayerPawn pawn)
+     {
+         PlayerData playerState;
+@@ -373,7 +374,7 @@ public class FortniteReplayBuilder
+         {
+             var newLocation = new PlayerMovement
+             {
+-                ReplicatedMovement = pawn.ReplicatedMovement,
++                Seconds = Seconds, MoveMode = pawn.ReplicatedMovementMode, ReplicatedMovement = pawn.ReplicatedMovement,
+                 ReplicatedWorldTimeSeconds = ReplicatedWorldTimeSeconds,
+                 ReplicatedWorldTimeSecondsDouble = ReplicatedWorldTimeSecondsDouble,
+                 LastUpdateTime = pawn.ReplayLastTransformUpdateTimeStamp,
+@@ -566,7 +567,7 @@ public class FortniteReplayBuilder
+ 
+     //public void UpdateExplosion(BroadcastExplosion explosion)
+     //{
+-    //    // ¯\_(ツ)_/¯
++    //    // �\_(?)_/�
+     //}
+ 
+     public void UpdatePoiManager(FortPoiManager poiManager)
+@@ -583,6 +584,8 @@ public class FortniteReplayBuilder
+ 
+     //public void UpdateGameplayCue(uint channelIndex, GameplayCue gameplayCue)
+     //{
+-    //    // ¯\_(ツ)_/¯
++    //    // �\_(?)_/�
+     //}
+ }
++
++
+diff --git a/src/FortniteReplayReader/FortniteReplayReader.cs b/src/FortniteReplayReader/FortniteReplayReader.cs
+index 6fdf6f6..f1775ad 100644
+--- a/src/FortniteReplayReader/FortniteReplayReader.cs
++++ b/src/FortniteReplayReader/FortniteReplayReader.cs
+@@ -19,7 +19,7 @@ namespace FortniteReplayReader;
+ 
+ public class ReplayReader : Unreal.Core.ReplayReader<FortniteReplay>
+ {
+-    private FortniteReplayBuilder Builder;
++    protected FortniteReplayBuilder Builder;
+ 
+     public ReplayReader(ILogger logger = null, ParseMode parseMode = ParseMode.Minimal) : base(logger, parseMode)
+     {
+@@ -382,3 +382,4 @@ public class ReplayReader : Unreal.Core.ReplayReader<FortniteReplay>
+         };
+     }
+ }
++
+diff --git a/src/FortniteReplayReader/Models/PlayerData.cs b/src/FortniteReplayReader/Models/PlayerData.cs
+index 6f40439..672d574 100644
+--- a/src/FortniteReplayReader/Models/PlayerData.cs
++++ b/src/FortniteReplayReader/Models/PlayerData.cs
+@@ -1,4 +1,4 @@
+-﻿using FortniteReplayReader.Models.NetFieldExports;
++using FortniteReplayReader.Models.NetFieldExports;
+ using Unreal.Core.Models;
+ 
+ namespace FortniteReplayReader.Models;
+@@ -101,6 +101,8 @@ public class Cosmetics
+ 
+ public class PlayerMovement
+ {
++    public double Seconds {get;set;}
++    public byte? MoveMode {get;set;}
+     public FRepMovement? ReplicatedMovement { get; set; }
+     public float? ReplicatedWorldTimeSeconds { get; set; }
+ 
+@@ -131,3 +133,4 @@ public class PlayerMovement
+     public bool? bIsParachuteForcedOpen { get; set; }
+     public bool? bIsInWaterVolume { get; set; }
+ }
++
+diff --git a/src/Unreal.Core/NetBitReader.cs b/src/Unreal.Core/NetBitReader.cs
+index 61cee4a..7aeddaa 100644
+--- a/src/Unreal.Core/NetBitReader.cs
++++ b/src/Unreal.Core/NetBitReader.cs
+@@ -1,4 +1,4 @@
+-﻿using Unreal.Core.Models;
++using Unreal.Core.Models;
+ using Unreal.Core.Models.Enums;
+ 
+ namespace Unreal.Core;
+@@ -97,7 +97,7 @@ public class NetBitReader : BitReader
+     /// <summary>
+     /// see https://github.com/EpicGames/UnrealEngine/blob/5677c544747daa1efc3b5ede31642176644518a6/Engine/Source/Runtime/Core/Private/Math/UnrealMath.cpp#L65
+     /// </summary>
+-    public FVector2D SerializePropertyVector2D() => new(ReadSingle(), ReadSingle());
++    public FVector2D SerializePropertyVector2D() => GetBitsLeft()==128 ? new((float)ReadDouble(),(float)ReadDouble()) : new(ReadSingle(), ReadSingle());
+ 
+     /// <summary>
+     /// see https://github.com/EpicGames/UnrealEngine/blob/c920e8b7d7b2d8c7168bebd63b4cd32cba422d49/Engine/Source/Runtime/Engine/Classes/Engine/NetSerialization.h#L2044
+@@ -247,3 +247,4 @@ public class NetBitReader : BitReader
+         return "";
+     }
+ }
++
+diff --git a/src/Unreal.Core/ReplayReader.cs b/src/Unreal.Core/ReplayReader.cs
+index edb22c1..c90053d 100644
+--- a/src/Unreal.Core/ReplayReader.cs
++++ b/src/Unreal.Core/ReplayReader.cs
+@@ -1768,6 +1768,7 @@ public abstract class ReplayReader<T> where T : Replay, new()
+             try
+             {
+                 _cmdReader.FillBitsFrom(archive, (int)numBits);
++                if(group.PathName.Contains("Inventor") && export.Name=="DataList"){OnItemBytes(exportGroup,_cmdReader.ReadBits(numBits).ToArray());continue;}
+                 if (!_netFieldParser.ReadField(exportGroup, export, handle, group, _cmdReader))
+                 {
+                     // Set field incompatible since we couldnt (or didnt want to) parse it.
+@@ -2283,6 +2284,7 @@ public abstract class ReplayReader<T> where T : Replay, new()
+     /// <summary>
+     /// Receive a <see cref="NetDeltaUpdate"/>.
+     /// </summary>
++    protected virtual void OnItemBytes(INetFieldExportGroup entry,byte[] bytes){} 
+     protected abstract void OnNetDeltaRead(uint channelIndex, NetDeltaUpdate update);
+ 
+     /// <summary>
+@@ -2342,3 +2344,6 @@ public abstract class ReplayReader<T> where T : Replay, new()
+         throw new NotImplementedException("Replay is marked as compressed. Make sure to implement this method to decompress the chunks");
+     }
+ }
++
++
++

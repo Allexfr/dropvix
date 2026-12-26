@@ -1,0 +1,12 @@
+# Local replay archive and imports
+/Server Replays/
+*.replay
+
+# Local dependencies and settings
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+Thumbs.db
+.DS_Store

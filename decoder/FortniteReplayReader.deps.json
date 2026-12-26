@@ -1,0 +1,69 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v11.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v11.0": {
+      "FortniteReplayReader/1.0.0": {
+        "dependencies": {
+          "Unreal.Core": "1.0.0",
+          "Unreal.Encryption": "1.0.0"
+        },
+        "runtime": {
+          "FortniteReplayReader.dll": {}
+        }
+      },
+      "OozSharp/1.0.0": {
+        "runtime": {
+          "OozSharp.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Unreal.Core/1.0.0": {
+        "runtime": {
+          "Unreal.Core.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Unreal.Encryption/1.0.0": {
+        "dependencies": {
+          "OozSharp": "1.0.0"
+        },
+        "runtime": {
+          "Unreal.Encryption.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "FortniteReplayReader/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "OozSharp/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Unreal.Core/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Unreal.Encryption/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}
